@@ -1,13 +1,20 @@
 #!/usr/bin/env -S bash -euo pipefail
 # -------------------------------------------------------------------------------------------------------------------- #
 
+function _curl() {
+  local uri; uri="${1}";
+  local file; file="${2}"
+  local args; args=('--retry' '10' '--retry-all-errors' '--fail' '--silent' '--show-error' '--location')
+  [[ ! -z "${file}" ]] && args+=('--output' "${file}"); curl "${args[@]}" "${uri}"
+}
+
 function networkd() {
   local d; d='/etc/systemd/network'; [[ ! -d "${d}" ]] && exit 1
   local e; mapfile -t e < <( ip -br l | awk '$1 !~ "lo|vir|wl" { print $1 }' )
   local s; s=('systemd-networkd')
 
   for i in "${e[@]}"; do
-    curl -fsSLo "${d}/${i}.network" 'https://uaik.github.io/config/systemd/networkd.dhcp.tpl' \
+    _curl 'https://uaik.github.io/config/systemd/networkd.dhcp.tpl' "${d}/${i}.network" \
       && sed -i -e "s|<#_name_#>|${i}|g" "${d}/${i}.network"
   done
 
@@ -30,7 +37,7 @@ function timesyncd() {
   local f; f=('local.conf')
 
   for i in "${f[@]}"; do
-    curl -fsSLo "${d}/${i}" "https://uaik.github.io/config/systemd/timesyncd.${i}"
+    _curl "https://uaik.github.io/config/systemd/timesyncd.${i}" "${d}/${i}"
   done
 }
 
@@ -39,7 +46,7 @@ function ipv6_disable() {
   local f; f=('ipv6-disable.service')
 
   for i in "${f[@]}"; do
-    curl -fsSLo "${d}/${i}" "https://uaik.github.io/config/systemd/${i}"
+    _curl "https://uaik.github.io/config/systemd/${i}" "${d}/${i}"
   done
 }
 

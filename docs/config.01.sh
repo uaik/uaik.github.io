@@ -15,6 +15,13 @@
 # -----------------------------------------------------< SCRIPT >----------------------------------------------------- #
 # -------------------------------------------------------------------------------------------------------------------- #
 
+function _curl() {
+  local uri; uri="${1}"
+  local file; file="${2}"
+  local args; args=('--retry' '10' '--retry-all-errors' '--fail' '--silent' '--show-error' '--location')
+  [[ ! -z "${file}" ]] && args+=('--output' "${file}"); curl "${args[@]}" "${uri}"
+}
+
 function _err() {
   echo >&2 "[$( date +'%Y-%m-%dT%H:%M:%S%z' )]: $*"; exit 1
 }
@@ -27,7 +34,7 @@ function config() {
   local c; c="${1}"; IFS=';' read -ra c <<< "${c}"
 
   for i in "${c[@]}"; do
-    if local s; s="$( curl -fsL "https://uaik.github.io/config/${i}.sh" )"; then
+    if local s; s="$( _curl "https://uaik.github.io/config/${i}.sh" )"; then
       _title "--- [${i^^}] INSTALLING A CONFIGURATION"; bash -s <<< "${s}"
     else
       _err "Configuration '${i^^}' not found!"

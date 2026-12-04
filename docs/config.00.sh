@@ -18,6 +18,13 @@ OS_ID="$( . '/etc/os-release' && echo "${ID}" )"; readonly OS_ID
 # -----------------------------------------------------< SCRIPT >----------------------------------------------------- #
 # -------------------------------------------------------------------------------------------------------------------- #
 
+function _curl() {
+  local uri; uri="${1}"
+  local file; file="${2}"
+  local args; args=('--retry' '10' '--retry-all-errors' '--fail' '--silent' '--show-error' '--location')
+  [[ ! -z "${file}" ]] && args+=('--output' "${file}"); curl "${args[@]}" "${uri}"
+}
+
 function _home() {
   local user; user="${1}"
   local home; home="$( awk -F ':' -v u="${user}" '{ if ($1==u) print $6 }' '/etc/passwd' )"
@@ -31,12 +38,12 @@ function _zshrc() {
 
   # Downloading 'grml' config.
   if [[ ! -f "${grml}" || $( find "${grml}" -mmin '+60' ) ]]; then
-    mkdir -p '/etc/zsh' && curl -fsSLo "${grml}" 'https://uaik.github.io/config/zsh/zshrc.grml'
+    mkdir -p '/etc/zsh' && _curl 'https://uaik.github.io/config/zsh/zshrc.grml' "${grml}"
   fi
 
   # Downloading 'zsh' config.
   [[ -f "${home}/.zshrc" && ! -f "${home}/.zshrc.orig" ]] && { mv "${home}/.zshrc" "${home}/.zshrc.orig"; }
-  curl -fsSLo "${home}/.zshrc" 'https://uaik.github.io/config/zsh/zshrc' && chown "${user}":"${user}" "${home}/.zshrc"
+  _curl 'https://uaik.github.io/config/zsh/zshrc' "${home}/.zshrc" && chown "${user}":"${user}" "${home}/.zshrc"
 }
 
 function pkg() {

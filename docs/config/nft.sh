@@ -3,13 +3,20 @@
 
 OS_ID="$( . '/etc/os-release' && echo "${ID}" )"; readonly OS_ID
 
+function _curl() {
+  local uri; uri="${1}";
+  local file; file="${2}"
+  local args; args=('--retry' '10' '--retry-all-errors' '--fail' '--silent' '--show-error' '--location')
+  [[ ! -z "${file}" ]] && args+=('--output' "${file}"); curl "${args[@]}" "${uri}"
+}
+
 function debian() {
   function config() {
     local d; d='/etc'
     local f; f=('nftables.conf')
     for i in "${f[@]}"; do
       [[ -f "${d}/${i}" && ! -f "${d}/${i}.orig" ]] && mv "${d}/${i}" "${d}/${i}.orig"
-      curl -fsSLo "${d}/${i}" 'https://uaik.github.io/config/nft/nftables.conf' && chmod +x "${d}/${i}"
+      _curl 'https://uaik.github.io/config/nft/nftables.conf' "${d}/${i}" && chmod +x "${d}/${i}"
     done
   }
 

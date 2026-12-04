@@ -4,6 +4,13 @@
 OS_ID="$( . '/etc/os-release' && echo "${ID}" )"; readonly OS_ID
 OS_CODENAME="$( . '/etc/os-release' && echo "${VERSION_CODENAME}" )"; readonly OS_CODENAME
 
+function _curl() {
+  local uri; uri="${1}";
+  local file; file="${2}"
+  local args; args=('--retry' '10' '--retry-all-errors' '--fail' '--silent' '--show-error' '--location')
+  [[ ! -z "${file}" ]] && args+=('--output' "${file}"); curl "${args[@]}" "${uri}"
+}
+
 function debian() {
   function orig() {
     local d; d='/etc/apt'; [[ ! -d "${d}" ]] && exit 1
@@ -17,7 +24,7 @@ function debian() {
     local d; d='/etc/apt/sources.list.d'; [[ ! -d "${d}" ]] && exit 1
     local f; f=('debian.sources')
     for i in "${f[@]}"; do
-      [[ ! -f "${d}/${i}" ]] && curl -fsSLo "${d}/${i}" "https://uaik.github.io/config/apt/${i}" \
+      [[ ! -f "${d}/${i}" ]] && _curl "https://uaik.github.io/config/apt/${i}" "${d}/${i}" \
         && sed -i -e "s|<#_suites_#>|${OS_CODENAME}|g" "${d}/${i}"
     done
   }
@@ -26,7 +33,7 @@ function debian() {
     local d; d='/etc/apt/apt.conf.d'; [[ ! -d "${d}" ]] && exit 1
     local f; f=('00InstallRecommends' '00InstallSuggests' '99proxy')
     for i in "${f[@]}"; do
-      [[ ! -f "${d}/${i}" ]] && curl -fsSLo "${d}/${i}" "https://uaik.github.io/config/apt/${i}"
+      [[ ! -f "${d}/${i}" ]] && _curl "https://uaik.github.io/config/apt/${i}" "${d}/${i}"
     done
   }
 
