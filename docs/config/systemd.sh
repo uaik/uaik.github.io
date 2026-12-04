@@ -16,9 +16,8 @@ function networkd() {
   for i in "${e[@]}"; do
     _curl 'https://uaik.github.io/config/systemd/networkd.dhcp.tpl' "${d}/${i}.network" \
       && sed -i -e "s|<#_name_#>|${i}|g" "${d}/${i}.network"
-  done
+  done && systemctl enable "${s[@]/%/.service}"
 
-  systemctl enable "${s[@]/%/.service}"
   [[ -f '/etc/network/interfaces' ]] && { mv '/etc/network/interfaces' '/etc/network/interfaces.disable'; }
 }
 
@@ -30,6 +29,10 @@ function resolved() {
 
   apt update && apt install --yes "${p[@]}" \
     && systemctl enable "${s[@]/%/.service}"
+
+  for i in "${f[@]}"; do
+    _curl "https://uaik.github.io/config/systemd/resolved.${i}" "${d}/${i}"
+  done && systemctl restart "${s[@]/%/.service}"
 }
 
 function timesyncd() {
