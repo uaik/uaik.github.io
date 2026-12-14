@@ -9,8 +9,16 @@ reboot-mode = "power-off"
 
 [network]
 source = "from-dhcp"
+# source = "from-answer"
+# cidr = "192.168.1.2/24"
+# gateway = "192.168.1.1"
+# dns = "192.168.1.1"
+# filter.ID_NET_NAME = "eth1"
 
 [disk-setup]
 filesystem = "xfs"
-# disk-list = ["sda"]
+# disk-list = ["/dev/sda"]
+lvm.maxvg = 100
+lvm.maxroot = 40
+lvm.maxswap = 8
 filter.ID_MODEL = "CT250MX500*"
